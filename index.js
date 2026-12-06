@@ -10,8 +10,17 @@ const form = document.querySelector("#weather-query");
 const weatherContainer = document.querySelector(".weather-container");
 const tempToggleButton = document.querySelector(".temp-toggle-button");
 
+let urlData = null;
+
+//Maybe data should be in the global state? nah i think not
 
 //Helper Functions
+function convertCtoF(temp){
+    return ((temp * 9/5) + 32).toFixed(0);
+}
+function convertFtoC(temp){
+    return ((temp - 32) * 5/9).toFixed(0);
+}
 function toogleTemp(){
     isCelsius = !isCelsius;
     if(isCelsius){
@@ -36,13 +45,33 @@ function getToday(){
 
 async function getWeather(city){
     const today = getToday();
+    //So we will just get the cel data always and calc fahr elsewhere
     let url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/${today}?unitGroup=metric`;
-    if(!isCelsius){
-        url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/${today}?unitGroup=us`
-    }
     const response = await fetch(url);
     const data = await response.json();
     return data;
+}
+
+function processJSON(data){
+    const conditions = data.days[0].conditions;
+    const address = data.address;
+    let temp = data.days[0].temp;
+    let tempMin = data.days[0].tempmin;
+    let tempMax = data.days[0].tempmax;
+    const rainProbability = data.days[0].precipprob;
+    if(!isCelsius){
+        temp = convertCtoF(temp);
+        tempMin = convertCtoF(tempMin);
+        tempMax = convertCtoF(tempMax);
+    }
+    return{
+        conditions,
+        address,
+        temp,
+        tempMin,
+        tempMax,
+        rainProbability,
+    }
 }
 
 
@@ -63,9 +92,11 @@ form.addEventListener("submit", async (e) => {
     try{
         //Resolves promises since it awaits 
         const city = await getWeather(formCity);
-        console.log(city)
+        //console.log(city)
+        const processedCity = processJSON(city);
+        console.log(processedCity);
         //Call createWeatherCard(city)
-        createWeatherCard(city);
+        createWeatherCard(processedCity);
     } catch(error){
         console.log(`Error: ${error}`);
     }
@@ -78,7 +109,7 @@ function createWeatherCard(city){
 
     const conditionsIcon = document.createElement("div");
     conditionsIcon.classList.add("icon");
-    conditionsIcon.textContent = `Conditions are ${city.days[0].conditions}`
+    conditionsIcon.textContent = `Conditions are ${city.conditions}`
 
     
     const address = document.createElement("div");
@@ -87,20 +118,20 @@ function createWeatherCard(city){
 
     const temp = document.createElement("div");
     temp.classList.add("temp");
-    temp.textContent = `Temp: ${city.days[0].temp}`;
+    temp.textContent = `Temp: ${city.temp}`;
 
     const tempMin = document.createElement("div");
     tempMin.classList.add("temp-min");
-    tempMin.textContent = `Lowest Temp: ${city.days[0].tempmin}`;
+    tempMin.textContent = `Lowest Temp: ${city.tempMin}`;
 
     const tempMax = document.createElement("div");
     tempMax.classList.add("temp-max");
-    tempMax.textContent = `Highest Temp: ${city.days[0].tempmax}`;
+    tempMax.textContent = `Highest Temp: ${city.tempMax}`;
 
     //This is probably a percentage
     const rainProbability = document.createElement("div");
     rainProbability.classList.add("rain-probability");
-    rainProbability.textContent = `Rain: ${city.days[0].precipprob}`
+    rainProbability.textContent = `Rain: ${city.rainProbability}`
 
     weatherContainer.append(conditionsIcon,address,temp,tempMin,tempMax,rainProbability);
 }
