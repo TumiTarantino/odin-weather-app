@@ -91,7 +91,7 @@ form.addEventListener("submit", async (e) => {
     //Need to check if the form is empty and other error stuff
 
     const formData = new FormData (form);
-    const formCity = formData.get("city");
+    const formCity = formData.get("city").trim();
 
     try{
         //Resolves promises since it awaits 
@@ -103,6 +103,7 @@ form.addEventListener("submit", async (e) => {
         createWeatherCard(urlData);
     } catch(error){
         console.log(`Error: ${error}`);
+        weatherContainer.textContent = "Cannot get the weather data";
     }
 
 })
