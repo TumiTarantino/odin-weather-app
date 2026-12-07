@@ -1,3 +1,110 @@
-body{
-    background-color: aquamarine;
+/* Global styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #dbeafe;
+    color: #1e293b;
+}
+
+/* Search form */
+#weather-query {
+    display: flex;
+    gap: 10px;
+}
+
+/* Weather container */
+.weather-container {
+    width: min(90%, 450px);
+    margin: 40px auto;
+    padding: 24px;
+    border-radius: 12px;
+    background: white;
+}
+
+/* Temperature */
+.temp {
+    font-size: 3rem;
+    font-weight: bold;
+}
+
+/* Weather conditions */
+.icon {
+    font-size: 1.2rem;
+}
+
+/* Temperature toggle */
+.temp-toggle-button {
+    cursor: pointer;
+}
+
+body.sunny {
+    background: #fef3c7;
+}
+
+body.cloudy {
+    background: #e2e8f0;
+}
+
+body.rainy {
+    background: #94a3b8;
+}
+
+body.snowy {
+    background: #e0f2fe;
+}
+
+#weather-query {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(90%, 450px);
+    margin: 30px auto;
+}
+
+#city {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+#city:focus {
+    outline: 2px solid #3b82f6;
+    border-color: transparent;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.temp-toggle-button {
+    display: block;
+    margin: 0 auto;
+    background: #475569;
+}
+
+.temp-toggle-button:hover {
+    background: #334155;
 }

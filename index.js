@@ -80,6 +80,25 @@ function processJSON(data){
     };
 }
 
+function updateBackground(conditions) {
+    document.body.className = "";
+
+    const weather = conditions.toLowerCase();
+
+    if (weather.includes("rain")) {
+        document.body.classList.add("rainy");
+    }
+    else if (weather.includes("cloud")) {
+        document.body.classList.add("cloudy");
+    }
+    else if (weather.includes("snow")) {
+        document.body.classList.add("snowy");
+    }
+    else {
+        document.body.classList.add("sunny");
+    }
+}
+
 //Start of 'main'
 
 tempToggleButton.addEventListener("click",toogleTemp);
@@ -99,6 +118,7 @@ form.addEventListener("submit", async (e) => {
         //console.log(city)
         urlData = processJSON(city);
         console.log(urlData);
+        updateBackground(urlData.conditions);
         //Call createWeatherCard(city)
         createWeatherCard(urlData);
     } catch(error){
