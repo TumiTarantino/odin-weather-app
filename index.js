@@ -23,6 +23,9 @@ function convertCtoF(temp){
 function convertFtoC(temp){
     return ((temp - 32) * 5/9).toFixed(0);
 }
+function displayTemp(temp){
+    return isCelsius ? temp.toFixed(0) : convertCtoF(temp);
+}
 function toogleTemp(){
     isCelsius = !isCelsius;
     if(isCelsius){
@@ -30,6 +33,10 @@ function toogleTemp(){
     }
     else{
         tempToggleButton.textContent = "℉";
+    }
+
+    if(urlData){
+        createWeatherCard(urlData);
     }
 }
 
@@ -54,34 +61,24 @@ async function getWeather(city){
     if(!response.ok){
         throw new Error(`HTTP Error: ${response.status}`);
     }
-    
+
     const data = await response.json();
     urlData = data;
     return data;
 }
 
 function processJSON(data){
-    const conditions = data.days[0].conditions;
-    const address = data.address;
-    let temp = data.days[0].temp;
-    let tempMin = data.days[0].tempmin;
-    let tempMax = data.days[0].tempmax;
-    const rainProbability = data.days[0].precipprob;
-    if(!isCelsius){
-        temp = convertCtoF(temp);
-        tempMin = convertCtoF(tempMin);
-        tempMax = convertCtoF(tempMax);
-    }
-    return{
-        conditions,
-        address,
-        temp,
-        tempMin,
-        tempMax,
-        rainProbability,
-    }
-}
+    const day = data.days[0];
 
+    return {
+        conditions: day.conditions,
+        address: data.address,
+        temp: day.temp,
+        tempMin: day.tempmin,
+        tempMax: day.tempmax,
+        rainProbability: day.precipprob,
+    };
+}
 
 //Start of 'main'
 
@@ -100,10 +97,10 @@ form.addEventListener("submit", async (e) => {
         //Resolves promises since it awaits 
         const city = await getWeather(formCity);
         //console.log(city)
-        const processedCity = processJSON(city);
-        console.log(processedCity);
+        urlData = processJSON(city);
+        console.log(urlData);
         //Call createWeatherCard(city)
-        createWeatherCard(processedCity);
+        createWeatherCard(urlData);
     } catch(error){
         console.log(`Error: ${error}`);
     }
@@ -125,20 +122,21 @@ function createWeatherCard(city){
 
     const temp = document.createElement("div");
     temp.classList.add("temp");
-    temp.textContent = `Temp: ${city.temp}`;
+    temp.textContent = `Temp: ${displayTemp(city.temp)}`;
 
     const tempMin = document.createElement("div");
     tempMin.classList.add("temp-min");
-    tempMin.textContent = `Lowest Temp: ${city.tempMin}`;
+    tempMin.textContent = `Lowest Temp: ${displayTemp(city.tempMin)}`;
 
     const tempMax = document.createElement("div");
     tempMax.classList.add("temp-max");
-    tempMax.textContent = `Highest Temp: ${city.tempMax}`;
+    tempMax.textContent = `Highest Temp: ${displayTemp(city.tempMax)}`;
+
 
     //This is probably a percentage
     const rainProbability = document.createElement("div");
     rainProbability.classList.add("rain-probability");
-    rainProbability.textContent = `Rain: ${city.rainProbability}`
+    rainProbability.textContent = `Rain Probability: ${city.rainProbability}%`
 
     weatherContainer.append(conditionsIcon,address,temp,tempMin,tempMax,rainProbability);
 }
