@@ -54,8 +54,9 @@ function getToday(){
 
 async function getWeather(city){
     const today = getToday();
+    const location = encodeURIComponent(city);
     //So we will just get the cel data always and calc fahr elsewhere
-    let url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/${today}?unitGroup=metric`;
+    let url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${location}/${today}?unitGroup=metric`;
     const response = await fetch(url);
 
     if(!response.ok){
@@ -123,6 +124,7 @@ form.addEventListener("submit", async (e) => {
         createWeatherCard(urlData);
     } catch(error){
         console.log(`Error: ${error}`);
+        urlData = null;
         weatherContainer.textContent = "Cannot get the weather data";
     }
 
@@ -143,15 +145,15 @@ function createWeatherCard(city){
 
     const temp = document.createElement("div");
     temp.classList.add("temp");
-    temp.textContent = `Temp: ${displayTemp(city.temp)}`;
+    temp.textContent = `Temp: ${displayTemp(city.temp)} °${isCelsius ? "C" : "F"}`;
 
     const tempMin = document.createElement("div");
     tempMin.classList.add("temp-min");
-    tempMin.textContent = `Lowest Temp: ${displayTemp(city.tempMin)}`;
+    tempMin.textContent = `Lowest Temp: ${displayTemp(city.tempMin)} °${isCelsius ? "C" : "F"}`;
 
     const tempMax = document.createElement("div");
     tempMax.classList.add("temp-max");
-    tempMax.textContent = `Highest Temp: ${displayTemp(city.tempMax)}`;
+    tempMax.textContent = `Highest Temp: ${displayTemp(city.tempMax)} °${isCelsius ? "C" : "F"}`;
 
 
     //This is probably a percentage
