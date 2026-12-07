@@ -4,14 +4,16 @@
 
 //The card will only show the today weather conditions, for now
 
+//Global variables
+
 //This will be used in a button later on
 let isCelsius = true;
 const form = document.querySelector("#weather-query");
 const weatherContainer = document.querySelector(".weather-container");
 const tempToggleButton = document.querySelector(".temp-toggle-button");
 
-let urlData = null;
 
+let urlData = null;
 //Maybe data should be in the global state? nah i think not
 
 //Helper Functions
@@ -48,7 +50,13 @@ async function getWeather(city){
     //So we will just get the cel data always and calc fahr elsewhere
     let url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/${today}?unitGroup=metric`;
     const response = await fetch(url);
+
+    if(!response.ok){
+        throw new Error(`HTTP Error: ${response.status}`);
+    }
+    
     const data = await response.json();
+    urlData = data;
     return data;
 }
 
@@ -78,9 +86,8 @@ function processJSON(data){
 //Start of 'main'
 
 tempToggleButton.addEventListener("click",toogleTemp);
-//Dont judge, it gets the job done
-toogleTemp();
-toogleTemp();
+tempToggleButton.textContent = "℃";
+
 //This needs to be async since it wont wait for getWeather
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -105,7 +112,7 @@ form.addEventListener("submit", async (e) => {
 
 // Dynamically creates a weather card, i'll create it once i know what data i want to create
 function createWeatherCard(city){
-    weatherContainer.replaceChildren("");
+    weatherContainer.replaceChildren();
 
     const conditionsIcon = document.createElement("div");
     conditionsIcon.classList.add("icon");
